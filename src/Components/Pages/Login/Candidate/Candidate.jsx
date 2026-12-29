@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { API_BASE_URL } from "../../../../config/api";
+import { demoLogin } from "../../../../config/demo";
 import "./Candidate.css";
 import { FaUser, FaLock } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
@@ -67,28 +68,31 @@ const Candidatelogin = () => {
         }
 
         try {
-            const response = await fetch(`${API_BASE_URL}/auth/login`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    emailOrMobile: formData.username,
-                    password: formData.password
-                })
-            });
+            let data = demoLogin(formData.username, formData.password);
 
-            let data;
-            const contentType = response.headers.get("content-type");
+            if (!data) {
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        emailOrMobile: formData.username,
+                        password: formData.password
+                    })
+                });
 
-            if (contentType && contentType.includes("application/json")) {
-                data = await response.json();
-            } else {
-                data = await response.text();
-            }
+                const contentType = response.headers.get("content-type");
 
-            if (!response.ok || data.status === false || data.success === false) {
-                throw new Error(data.message || "Invalid credentials");
+                if (contentType && contentType.includes("application/json")) {
+                    data = await response.json();
+                } else {
+                    data = await response.text();
+                }
+
+                if (!response.ok || data.status === false || data.success === false) {
+                    throw new Error(data.message || "Invalid credentials");
+                }
             }
 
             /*

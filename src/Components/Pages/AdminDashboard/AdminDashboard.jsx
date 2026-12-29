@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { API_BASE_URL } from "../../../config/api";
+import { DEMO_MODE } from "../../../config/demo";
 import {
   FaBell,
   FaRegCalendarAlt,
@@ -401,7 +402,7 @@ const AdminDashboard = () => {
       const token = localStorage.getItem("token");
       const role = localStorage.getItem("role");
 
-      if (!token || role !== "admin") {
+      if (DEMO_MODE || !token || role !== "admin") {
         return;
       }
 
